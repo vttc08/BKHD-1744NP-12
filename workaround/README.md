@@ -34,7 +34,11 @@ On another CPU model, cpu7 may not be an E-core. `cat /sys/devices/cpu_atom/cpus
 
 ## Simpler: a kernel parameter
 
-`intel_idle.max_cstate=2` leaves only C1E on every core. It idled about 1 W higher than the script. I stress tested it for 40 minutes only (no freeze). `max_cstate=1` also works, but my box then idled at 36 W.
+`intel_idle.max_cstate=2` leaves only C1E on every core. It idled about 1 W higher than the script.
+
+**Its stability is not properly tested.** It probably prevents the freeze, because the CPU package never sleeps, but I don't have enough data to confirm it. I was looking for a fix that still allowed PC3, so this one only got a single 40-minute stress run with all cores limited to C1E. It didn't freeze.
+
+`max_cstate=1` also works, but my box then idled at 36 W.
 
 ## udev rule for the SK hynix BC901
 

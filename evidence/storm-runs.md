@@ -36,7 +36,7 @@ Single runs, mostly without guests.
 | P-cores capped at 4.0 GHz | Froze after 42 s |
 | P-cores capped at 3.5 GHz | Survived 60 min. With guests, on another day, it froze at 7.7 min |
 | P-cores capped at 2.5 GHz | Survived 60 min |
-| Only C1E allowed (like `intel_idle.max_cstate=2`) | Survived 40 min |
+| Only C1E allowed (like `intel_idle.max_cstate=2`) | Survived 40 min. Only run, not enough to judge it |
 | Only the E-cores running the test | Survived 60 min |
 | Only the P-cores running the test | Froze at 3.5 min |
 | One thread per P-core | Froze at 8.6 min |
@@ -45,7 +45,7 @@ Single runs, mostly without guests.
 
 ## What the runs have in common
 
-- **It almost always needs package sleep.** With the package awake there was one freeze: cpu7 limited to C1E, but the other cores free to use C8 and C10. With those cores limited to C6 or C1E, nothing froze. So deep core sleep seems able to trigger it too.
+- **It almost always needs package sleep.** With the package awake there was one freeze: cpu7 limited to C1E, but the other cores free to use C8 and C10. With those cores limited to C6, nothing froze. C1E on every core didn't freeze either, but it only had one 40-minute run. So deep core sleep seems able to trigger it too.
 - **It needs a fast P-core right after.** Low caps and `powersave` survived. Higher caps did not.
 - **P-cores only.** In every freeze where I could tell which CPU stopped first, it was a P-core thread. No E-core ever stopped first.
 - **No warning.** Temperature, power, clocks and error counters looked normal up to the last sample.
