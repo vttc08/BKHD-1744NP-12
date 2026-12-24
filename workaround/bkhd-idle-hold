@@ -1,0 +1,50 @@
+#!/bin/sh
+# bkhd-idle-hold apply|revert|status
+#
+# Keeps the CPU package of a BKHD-1744NP-12 (i3-1215U) from going to sleep:
+#   CPU 7 (an E-core)   may only use the light idle state C1E
+#   all other CPUs      may only use the idle state C6
+# Idle states are found by name. If a CPU lacks the state it should keep, nothing is changed.
+HOLD=${HOLD:-7}
+SYS=${SYS:-/sys/devices/system/cpu}   # another folder can be given for testing
+
+keep() { if [ "${1##*/cpu}" = "$HOLD" ]; then echo C1E; else echo C6; fi; }
+
+check() {
+  [ -d "$SYS/cpu$HOLD/cpuidle" ] || { echo "bkhd-idle-hold: no idle states for cpu$HOLD, nothing changed" >&2; exit 1; }
+  for c in "$SYS"/cpu[0-9]*; do
+    [ -d "$c/cpuidle" ] || continue
+    cat "$c"/cpuidle/state*/name | grep -qx "$(keep "$c")" || {
+      echo "bkhd-idle-hold: ${c##*/} has no idle state $(keep "$c"), nothing changed" >&2
+      echo "Is intel_idle.max_cstate or another idle limit on the kernel command line?" >&2
+      exit 1
+    }
+  done
+}
+
+case "$1" in
+apply)
+  check
+  for c in "$SYS"/cpu[0-9]*; do
+    [ -d "$c/cpuidle" ] || continue
+    k=$(keep "$c")
+    # Allow the kept state first, so that a CPU always has one to use.
+    for s in "$c"/cpuidle/state*; do if grep -qx "$k" "$s/name"; then echo 0 > "$s/disable" || exit 1; fi; done
+    for s in "$c"/cpuidle/state*; do if ! grep -qx "$k" "$s/name"; then echo 1 > "$s/disable" || exit 1; fi; done
+  done
+  echo "bkhd-idle-hold: applied (cpu$HOLD: C1E only, other CPUs: C6 only)"
+  ;;
+revert)
+  for f in "$SYS"/cpu[0-9]*/cpuidle/state*/disable; do echo 0 > "$f" || exit 1; done
+  echo "bkhd-idle-hold: reverted, all idle states allowed"
+  ;;
+status)
+  for c in "$SYS"/cpu[0-9]*; do
+    [ -d "$c/cpuidle" ] || continue
+    a=
+    for s in "$c"/cpuidle/state*; do [ "$(cat "$s/disable")" = 0 ] && a="$a $(cat "$s/name")"; done
+    echo "${c##*/}:$a"
+  done
+  ;;
+*) echo "usage: bkhd-idle-hold apply|revert|status" >&2; exit 2 ;;
+esac

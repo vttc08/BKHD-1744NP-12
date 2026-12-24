@@ -1,0 +1,16 @@
+# BIOS dumps, built images and Intel microcode never belong in this repo
+*.bin
+*.rom
+*.fd
+*.cap
+*.efi
+*.dump/
+*.report.txt
+06-9a-0*
+out/
+# build products
+bios/native/edk2/
+bios/native/bin/
+tools/c6storm
+__pycache__/
+*.pyc

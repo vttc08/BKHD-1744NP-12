@@ -1,0 +1,12 @@
+[Unit]
+Description=Keep the CPU package awake (BKHD-1744NP-12 idle freeze workaround)
+Before=pve-guests.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/bkhd-idle-hold apply
+ExecStop=/usr/local/sbin/bkhd-idle-hold revert
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+# SK hynix BC901 with firmware HPS2: turn off latency reporting (LTR) on the SSD, which held the CPU at PC2.
+# Matches this one model and firmware in the M.2 slot of the BKHD-1744NP-12. Needs setpci (package pciutils).
+ACTION=="add|change", SUBSYSTEM=="nvme", KERNEL=="nvme[0-9]*", \
+  ATTR{model}=="SK hynix BC901 HFS001TEJ9X108N", ATTR{firmware_rev}=="HPS2", \
+  KERNELS=="0000:01:00.0", ATTRS{vendor}=="0x1c5c", ATTRS{device}=="0x1d59", \
+  TEST=="/usr/bin/setpci", RUN+="/usr/bin/setpci -s 0000:01:00.0 CAP_EXP+28.w=0000:0400"
