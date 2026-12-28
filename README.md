@@ -23,7 +23,7 @@ When the whole CPU package wakes from sleep and a P-core runs at high clocks rig
 
 Installing the same microcode in Linux did **not** help: [7 freezes in 29 hours](evidence/microcode-in-linux.md).
 
-You have another BIOS version, or another mini PC with an AMI BIOS? The [BIOS Builder](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/) page makes the same two changes to your own dump in the browser, if it recognises the layout. Only this board has been flashed so far.
+You have another BIOS version, or another mini PC with an AMI BIOS? The [BIOS Builder](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/) page makes the same two changes to your own dump in the browser, if it recognises the layout. The [guide](bios/) has every step, also by hand. Only this board has been flashed so far.
 
 The modified BIOS also shows the hidden power settings. [Six of them](bios/settings.md) cut idle power by about half. Do this only after the microcode fix, because it lets the CPU package sleep more deeply, and package sleep is what triggers the freeze.
 
@@ -32,7 +32,7 @@ The modified BIOS also shows the hidden power settings. [Six of them](bios/setti
 | Folder | Content |
 |---|---|
 | [workaround/](workaround/) | Script and systemd unit, and a udev rule for the SK hynix BC901 SSD |
-| [bios/](bios/) | Builds the modified BIOS from a dump of **your own** chip, how to flash it, and the [settings](bios/settings.md) |
+| [bios/](bios/) | Guide to make and flash the modified BIOS from a dump of **your own** chip, also for other mini PCs, and the [settings](bios/settings.md) |
 | [tools/](tools/) | `c6storm`, the program that freezes an affected box in minutes |
 | [evidence/](evidence/) | The numbers behind each claim |
 | [docs/](docs/) | Web pages: 3D guides for the [teardown](https://vttc08.github.io/BKHD-1744NP-12/teardown/) and the [CH341A programmer](https://vttc08.github.io/BKHD-1744NP-12/ch341a/), a [BIOS Builder](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/) and a [BIOS simulator](https://vttc08.github.io/BKHD-1744NP-12/bios-simulator/) |

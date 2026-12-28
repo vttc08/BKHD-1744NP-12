@@ -1,6 +1,6 @@
 # BIOS Builder
 
-[Open it](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/). It puts newer Intel microcode into your own BIOS dump and shows the hidden menus. Everything happens in your browser. The page's security policy blocks every connection, so it can't upload your dump. Its files are on GitHub like the rest of the repo.
+[Open it](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/). The steps from reading the chip to flashing are in the [guide](../../bios/). It puts newer Intel microcode into your own BIOS dump and shows the hidden menus. Everything happens in your browser. The page's security policy blocks every connection, so it can't upload your dump. Its files are on GitHub like the rest of the repo.
 
 It is meant for mini PCs with an Intel CPU and an AMI Aptio V BIOS, which most of the Chinese ones have. It has no list of boards. It reads the layout from your dump and refuses if it finds something it doesn't understand.
 
@@ -45,7 +45,7 @@ Before you can download anything, it opens the finished image again from scratch
 
 It refuses if the two reads differ outside the areas that the running system writes, if Boot Guard is active, or if the BIOS is signed.
 
-I also opened all eight results with other programs: Python's LZMA, TianoCore's unpacker, and UEFIExtract, which showed no message besides the new microcode revision. For `R004` the Setup program is identical to the one from [`make_bios.py`](../../bios/), which was written separately. These checks can't prove that a board starts.
+I also opened all eight results with other programs: Python's LZMA, TianoCore's unpacker, and UEFIExtract, which showed no message besides the new microcode revision. For `R004` the Setup program is identical to the one from [`make_bios.py`](../../bios/make-bios.md), which was written separately. These checks can't prove that a board starts.
 
 ## Files
 

@@ -1,144 +1,168 @@
-# Build and flash the modified BIOS
+# Make and flash your own BIOS
 
-There are three ways:
+This puts newer Intel microcode into your BIOS and shows its hidden menus. You always start from a dump of **your own** chip.
 
-| | For | |
-|---|---|---|
-| **[BIOS Builder](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/)** | Any mini PC with an AMI Aptio V BIOS that it recognises | A web page, nothing to install. [How it works and what it was tested with](../docs/bios-builder/) |
-| **`make_bios.py`** | Only `GF1744NP12V11R004` | Linux or WSL, with more checks. This page |
-| **[By hand](manual.md)** | If the builder refuses your BIOS | MC Extractor, a hex editor and UEFITool |
+## Which way is for you?
 
-The steps for flashing and checking below are the same for all three. The addresses are for `GF1744NP12V11R004`.
+| Your mini PC | Use |
+|---|---|
+| **BKHD 1744NP-12 with the i3-1215U** and BIOS `GF1744NP12V11R004` | The [web builder](#web-builder), or the [Python script](make-bios.md) if you want more checks |
+| **Any other mini PC with an Intel CPU and an AMI BIOS**, for example a BKHD or CWWK with an N100, N150 or i5 | The [web builder](#web-builder) |
+| **The web builder refuses your BIOS** | [By hand](#by-hand), with free tools |
 
-## About `make_bios.py`
+`dmidecode -s bios-version` in Linux shows your BIOS version. The web builder reads the layout from your dump, so your board doesn't have to be on a list. So far it has built images for [eight BIOS versions](../docs/bios-builder/#what-it-was-tested-with) from BKHD and CWWK, with the i3-1215U, N100 and N150 among others.
 
-`make_bios.py` takes a dump of **your own** chip and makes two changes:
+**What to expect**
 
-1. Intel microcode **0x43B** replaces 0x426 in both boot slots, so the CPU has it from power-on. This stopped the freezes.
-2. 73 hidden-menu conditions are switched off, so Setup shows the vendor's own menus, including the [power settings](settings.md). You can look at them first in the [BIOS simulator](https://vttc08.github.io/BKHD-1744NP-12/bios-simulator/).
-
-It changes no setting by itself, with one exception: the serial console on COM0 becomes the factory default. Add `--no-console-default` if you don't want that.
+- **Only my board has run these changes.** I flashed the microcode and the menus there on two separate nights. A file straight from the web builder has not been flashed on any board yet. The files for all eight versions passed every check on a computer, and that can't prove that a board starts. If you flash one, please [tell how it went](https://github.com/vttc08/BKHD-1744NP-12/issues).
+- **The microcode fixed the freezes on my i3-1215U.** On an N100 or another CPU it is a normal update. It may not fix a freeze there.
+- The hidden menus include power settings such as "DMI Link ASPM Control" on all eight. I measured [what they save](settings.md) only on my board.
 
 ## Before you start
 
-- **Only BIOS `GF1744NP12V11R004`.** Check with `dmidecode -s bios-version`. `make_bios.py` refuses anything else. Don't work around that. For another BIOS use the [web page](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/).
-- **Have a CH341A programmer and a SOIC8 clip, and read the chip with it once before you flash.** If the board does not start after a write, the clip is the only way back. See the [programmer guide](https://vttc08.github.io/BKHD-1744NP-12/ch341a/) and the [teardown](https://vttc08.github.io/BKHD-1744NP-12/teardown/).
-- **Never flash someone else's dump**, mine included.
-- **This exact combination has not been flashed.** I flashed the microcode and the menus on two separate nights, on top of a boot logo change. Both nights passed a warm and a cold start. The combined build from a factory dump passes every offline check and contains the same microcode slots and the same Setup module as the image on my box. If you want smaller steps, build with `--microcode-only` first.
-- A BIOS update from the vendor, or writing back an old backup, brings back microcode 0x426 and the freezes.
+- **Have a CH341A programmer and a SOIC8 clip.** If the board does not start after a write, the clip is the only way back. See the [programmer guide](https://vttc08.github.io/BKHD-1744NP-12/ch341a/), and the [teardown](https://vttc08.github.io/BKHD-1744NP-12/teardown/) for how to reach the chip in the BKHD G31F case.
+- **Check the marking on your BIOS chip.** The CH341A is for 3.3 V chips. Chips for 1.8 V, often with FW, DW or JW at the end of the name, need an adapter.
+- **Never flash someone else's dump**, mine included. A vendor's update file is not a replacement for your own dump either.
+- **Check Boot Guard.** If it is active, a changed BIOS will probably not start. On the mini PC, as root, with the package `msr-tools`:
 
-## 1. Prepare a Linux PC or WSL
+  ```bash
+  modprobe msr; rdmsr -p 0 0x13a
+  ```
+
+  The last character must be even, and the one before it `0` or `8`. My box shows `1000000000`. With anything else, stop here.
+
+## 1. Read your chip twice
+
+Unplug the mini PC, connect the clip and run on another computer:
 
 ```bash
-sudo apt install python3 git build-essential flashrom
-git clone https://github.com/vttc08/BKHD-1744NP-12
-cd BKHD-1744NP-12/bios
-bash native/build.sh        # fetches part of TianoCore EDK2 and builds two small LZMA tools
+flashrom -p ch341a_spi -r read1.bin
+flashrom -p ch341a_spi -r read2.bin
 ```
 
-Then get:
+If flashrom finds more than one chip type, add `-c` with the one that matches the marking. **Keep `read1.bin` somewhere that is not the mini PC.** It is your way back.
 
-- **UEFIExtract** from the [UEFITool releases](https://github.com/LongSoft/UEFITool/releases). It gives a second opinion on the finished image. Point the builder at it: `export FWB_UEFIEXTRACT=/path/to/UEFIExtract`. I used the Windows build of version NE alpha 76 from WSL. A native Linux build should work but is untested.
-- **The microcode file** `intel-ucode/06-9a-04` from Intel's [microcode release 20260210](https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/releases/tag/microcode-20260210) or [20261110](https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/releases/tag/microcode-20261110). The builder picks the right update out of it and checks its SHA-256 (`176940cb…999f`).
+<details><summary>Without the clip, from Linux on the mini PC</summary>
 
-## 2. Read your chip twice
-
-On the mini PC, as root. First keep the CPU awake so that it can't freeze in the middle, see [workaround](../workaround/):
+This works on my board, but other boards may block it. Still read the chip with the clip once before you flash. If your box freezes, keep the CPU awake first, see [workaround](../workaround/).
 
 ```bash
-bkhd-idle-hold apply
+bkhd-idle-hold apply        # only on the BKHD 1744NP-12 with the i3-1215U
 flashrom -p internal -r read1.bin
 flashrom -p internal -r read2.bin
 ```
 
-Copy both files to the PC you build on. **Also keep `read1.bin` somewhere that is not the mini PC.** It is your way back.
+These two reads may differ, because the running system writes to the settings area and the management engine area. The builders compare everything else.
 
-The two reads may differ, because the running system writes to the settings area and the management engine area. The builder compares everything else.
+</details>
 
-## 3. Build
+## 2. Build
+
+### Web builder
+
+**[Open the BIOS Builder](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/)**. There is nothing to install, and your dump never leaves your computer.
+
+1. Pick `read1.bin` and `read2.bin`. The page shows your BIOS version, the microcode in it and how many hidden menus it can show.
+2. Tick **Update the microcode** and choose your CPU. The page tells you how to find its number and links to the right file from Intel. Download that file and pick it.
+3. Tick **Show the hidden menus** if you want them. "What will appear" lists them. For smaller steps, flash the microcode first and the menus another day.
+4. Paste the Boot Guard value from above and confirm that you have a backup.
+5. Press **Build my BIOS**. If every check passes, you can download `bios.bin`, `bios.layout` and a report.
+
+If something doesn't fit, the page builds nothing and says why. [How it works](../docs/bios-builder/)
+
+### By hand
+
+For a BIOS that the web builder refuses, or to check its result.
+
+#### Microcode
+
+You need [MC Extractor](https://github.com/platomav/MCExtractor) and a hex editor such as HxD. A BIOS often holds two copies of each microcode, and you must replace **both**. On the eight BIOS versions I looked at, each has free space behind it, so the new one fits over the old one and nothing else has to change.
+
+1. Open your dump in MC Extractor. It lists every microcode with its CPUID, revision, size and **offset**. Write down the offsets for your CPU. On `GF1744NP12V11R004` they are `0xD91000` and `0xE91000`.
+2. Get Intel's file for your CPU from [Intel's repo](https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/tree/main/intel-ucode). The name is family-model-stepping, for example `06-9a-04` for the i3-1215U and `06-be-00` for the N100. In Linux:
+
+   ```bash
+   printf '%02x-%02x-%02x\n' $(awk -F: '/^cpu family|^model\t|^stepping/{print $2}' /proc/cpuinfo | head -3)
+   ```
+
+3. Open that file in MC Extractor too. It splits it and saves the parts in its folder `Extracted/Intel`. Take the part with the **same CPUID and platform as in your dump**. For the i3-1215U that is `906A3` and `80`, although the CPU itself is a 906A4.
+4. In the hex editor, go to the first offset in your dump. Behind the old microcode there must be only `FF` up to where the new one will end. **If there is anything else, stop.** The new one doesn't fit and other parts of the BIOS would have to move.
+5. Paste the new microcode **over** the old one (overwrite, never insert). If it is shorter than the old one, fill the rest of the old one with `FF`.
+6. Repeat at the second offset. Save as a new file. It must have exactly the same size as your dump.
+7. Open the new file in MC Extractor. Both places must show the new revision. Then open it in [UEFITool](https://github.com/LongSoft/UEFITool/releases) (the "NE" version). The messages at the bottom must be the same as for your dump, apart from the new revision.
+
+I did these steps on my dump, and the result is byte for byte what the builder makes with only the microcode chosen.
+
+Older guides use [UBU](https://winraid.level1techs.com/t/tool-guide-news-uefi-bios-updater-ubu/30357) for this. It needs AMI's own tool MMTool, which is not free to share.
+
+#### Hidden menus
+
+The menus are in a program called Setup, which is packed inside the BIOS. Each entry can have a condition in front of it that hides it. Unhiding means changing those conditions, and then packing Setup again.
+
+**I have not flashed anything made this way**, so take it as a starting point:
+
+1. In the new UEFITool, search for the text `Setup` and extract the parts that the [UEFI Editor](https://github.com/BoringBoredom/UEFI-Editor) asks for. Its readme has the list. For the text version of the menus it needs [IFRExtractor-RS](https://github.com/LongSoft/IFRExtractor-RS).
+2. In UEFI Editor (it runs in the browser), find the entry you want. Change its access level **or** remove its "suppress if" condition, not both at once. Change only what you need.
+3. The new UEFITool can't write. Put the changed parts back with the old [UEFITool 0.28.0](https://github.com/LongSoft/UEFITool/releases/tag/0.28.0): search for the part, choose "Replace body" or "Replace as is" to match how you extracted it, and save.
+4. Open both files in the new UEFITool. Look for new messages, and check that nothing else moved or disappeared. The old version is no longer maintained and has damaged some images.
+
+### Python script
+
+Only for `GF1744NP12V11R004`: [make-bios.md](make-bios.md).
+
+## 3. Flash
+
+With the programmer, power unplugged:
 
 ```bash
-python3 make_bios.py read1.bin read2.bin 06-9a-04 out
+flashrom -p ch341a_spi -w bios.bin
 ```
 
-It takes under a minute and must end with `All checks passed`. If anything is off, no `bios.bin` is written and `REPORT.md` in the step's folder says why.
+It must end with `VERIFIED`.
 
-```
-out/bios.bin                 the finished image
-out/bios.layout              the regions that changed
-out/1-microcode/REPORT.md    what changed in step 1, and every check
-out/2-menus/REPORT.md        the same for step 2
-out/2-menus/CHANGES.tsv      every menu condition that was switched off
-```
+<details><summary>Without the clip, from Linux on the mini PC</summary>
 
-From a factory dump there are four regions: `00670000-00670fff`, `00751000-00983fff`, `00d91000-00dc7fff` and `00e91000-00ec7fff`. The checksum of `bios.bin` is different for everyone, because your dump contains your own settings.
+This is how I wrote my chip, from PVE 8 (kernel 6.1). From PVE 9 (kernel 7.0) I have only read it. Other boards may block it. Have the clip within reach.
 
-## 4. Flash
-
-Copy `bios.bin` and `bios.layout` to the mini PC. Shut down your guests. Then, as root:
+Copy `bios.bin` and `bios.layout` to the mini PC and shut down your guests. Then, as root:
 
 ```bash
-bkhd-idle-hold status       # must show C1E for cpu7, or a freeze can hit during the write
+bkhd-idle-hold status       # only on the BKHD 1744NP-12: must show C1E for cpu7, or a freeze can hit during the write
 flashrom -p internal -l bios.layout -i r0 -i r1 -i r2 -i r3 -N -w bios.bin
 ```
 
-- Use one `-i` for each line in `bios.layout` (with `--microcode-only` there are two).
+- Use one `-i` for each line in `bios.layout`. The web builder shows the exact command. By hand there is no layout file, so use the programmer.
 - This writes only the changed regions. Your settings, the network controllers' data and the management engine stay as they are.
-- It must end with `VERIFIED`. **If it does not, don't reboot or cut the power.** The running system does not need the chip, so you can write again, or write `read1.bin` back with the same command.
+- **If it does not end with `VERIFIED`, don't reboot or cut the power.** The running system does not need the chip, so you can write again, or write `read1.bin` back with the same command.
 
-I wrote my chip this way from PVE 8 (kernel 6.1). From PVE 9 (kernel 7.0) I have only read it.
+</details>
 
-With the programmer instead, power unplugged: `flashrom -p ch341a_spi -c W25Q128.V -w bios.bin`.
+## 4. Check
 
-## 5. Check
-
-Reboot, then:
+After the first start:
 
 ```bash
-grep -m1 microcode /proc/cpuinfo      # 0x43b
-dmesg | grep -i microcode             # must not say "updated early" from 0x426
+grep -m1 microcode /proc/cpuinfo      # the new revision, 0x43b on the i3-1215U
+dmesg | grep -i microcode             # must not say that Linux updated it from the old one
 ```
 
-If Linux still updates the microcode from 0x426, the chip has the old one and the freeze is not fixed, even though `/proc/cpuinfo` shows 0x43b. That is the situation in [this test](../evidence/microcode-in-linux.md).
+If Linux still updates the microcode, the chip has the old one. On my board that means the freeze is not fixed, even though `/proc/cpuinfo` shows 0x43b, see [this test](../evidence/microcode-in-linux.md).
 
-Also do one cold start: shut down, unplug, plug in, start. Then remove the workaround (`systemctl disable --now bkhd-idle-hold`) and set up the [power settings](settings.md).
+Also do one cold start: shut down, unplug, plug in, start. On the BKHD 1744NP-12 you can then remove the workaround (`systemctl disable --now bkhd-idle-hold`) and set up the [power settings](settings.md).
+
+**In the new menus, leave these alone:** anything with "Anti-Rollback SVN" (can't be undone, not even by flashing), "OverClocking Feature", voltages and current limits. On my board "Discard Changes and Exit" **saved** the changes. Use "Discard Changes and Reset".
+
+A BIOS update from the vendor, or writing back an old backup, brings back the old microcode.
 
 ## If the board does not start
 
 Unplug it, clip on, and write your own first read back:
 
 ```bash
-flashrom -p ch341a_spi -c W25Q128.V -w read1.bin
+flashrom -p ch341a_spi -w read1.bin
 ```
 
-## How the builder checks its work
+## More to read
 
-It fails closed: an image is written only if all checks pass. Among other things it checks that
-
-- the early boot code of the dump matches `GF1744NP12V11R004` byte for byte,
-- only the declared areas differ from your dump,
-- the rebuilt volume has the same files at the same places, the same compression format and valid checksums,
-- both boot slots hold the pinned microcode and the boot table points to them,
-- in the Setup module only the 73 listed conditions and the console default changed (95 bytes),
-- UEFIExtract reads both images without new messages.
-
-You can compare these with your own result:
-
-| Part | SHA-256 |
-|---|---|
-| Both microcode slots (`0xD91000-0xDC7FFF` + `0xE91000-0xEC7FFF`) | `14c1e290b47c70e951a5c6d76e2db46ab1f14539162a817b3ab2f7f261c10087` |
-| Setup module after the menu change | `2f644df3eb447a8b2357c07868c8872b8d8cbce60be1b939a56129cde294a6dd` |
-
-The single steps are available too: `python3 -m fwb build --help` (microcode, or a boot logo as a 684 x 372 baseline JPEG), `python3 -m fwb.unhide --help` and `python3 -m fwb prove --help`. `fwb.unhide --tier all` switches off 1,406 conditions. **I never flashed that one** and don't recommend it.
-
-## Tests
-
-```bash
-python3 -m unittest discover -s tests -t .
-```
-
-Without a dump most tests are skipped. For the full set (about 6 minutes), point them at a **factory** read of your chip:
-
-```bash
-FWB_TEST_READ=read1.bin FWB_TEST_MICROCODE=06-9a-04 python3 -m unittest discover -s tests -t .
-```
+- [BIOS simulator](https://vttc08.github.io/BKHD-1744NP-12/bios-simulator/): click through the stock and unlocked menus of the BKHD 1744NP-12
+- [Win-Raid forum](https://winraid.level1techs.com/): the place where most BIOS mods are discussed, with [a guide for microcode](https://winraid.level1techs.com/t/32169) (marked as possibly outdated)
