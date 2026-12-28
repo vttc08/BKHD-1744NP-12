@@ -11,8 +11,13 @@ It is meant for mini PCs with an Intel CPU and an AMI Aptio V BIOS, which most o
 | `GF1744NP12V11R004` | BKHD 1744NP-12, 16 MB | 0x426 → 0x43B | 73 conditions | The same microcode slots and the same menu changes run on my box. The builder's own file has not been flashed. |
 | `1744NP12V11S006` (package S006B) | BKHD 1744NP-12, 16 MB | 0x426 → 0x43B | 73 conditions | No |
 | `174412V11SV08A` | BKHD 1744NP-12, 32 MB | 0x426 → 0x43B | 78 conditions | No |
+| `BKHD1744NP144LV10S05` | BKHD 1744NP-14, 12th/13th gen | 0x434 → 0x43B | 78 conditions | No |
+| `BKHD1264NP124LV11R10B` | BKHD 1264NP-12, 4 LAN, N100 | 0x10 → 0x21 | 90 conditions | No |
+| `BKHD1264NP126LV11R003B` | BKHD 1264NP-12, 6 LAN, N150/N300 | 0x10 → 0x21 | 88 conditions | No |
+| `BHNAS411` | BKHD 1264-NAS, N100 | 0xE → 0x21 | 50 conditions | No |
+| `TW4L102` | CWWK F4/F6, 4 LAN, N150 to N355 | 0x1C → 0x21 | 60 conditions | No |
 
-"No" means that the file passed every check on a computer, and nothing more. If you flash one, please [tell how it went](https://github.com/vttc08/BKHD-1744NP-12/issues).
+All but the first are the vendors' own BIOS files from their download pages, not chip reads. "No" means that the file passed every check on a computer, and nothing more. If you flash one, please [tell how it went](https://github.com/vttc08/BKHD-1744NP-12/issues).
 
 Newer microcode fixed the freezes on **one** i3-1215U. On an N100 or another CPU it is a normal update. It may or may not fix a freeze there.
 
@@ -27,7 +32,7 @@ Newer microcode fixed the freezes on **one** i3-1215U. On an N100 or another CPU
 
 Conditions that depend on other settings or on the hardware stay. If a BIOS has none of the two kinds, the page says so, and [UEFI Editor](https://github.com/BoringBoredom/UEFI-Editor) is the next thing to try.
 
-**Packing.** The packed volume must fit back into its place. The builder keeps the vendor's packing and changes it only where the data changed, so the size stays within about 50 bytes. On one of the three images the file behind it has to move by a few bytes. That is allowed only for files that are loaded to memory by name.
+**Packing.** The packed volume must fit back into its place. The builder keeps the vendor's packing and changes it only where the data changed, so the size stays within about 50 bytes. On one of the eight images the file behind it has to move by a few bytes. That is allowed only for files that are loaded to memory by name.
 
 ## What it checks
 
@@ -40,7 +45,7 @@ Before you can download anything, it opens the finished image again from scratch
 
 It refuses if the two reads differ outside the areas that the running system writes, if Boot Guard is active, or if the BIOS is signed.
 
-I also opened the three results with other programs: Python's LZMA, and UEFIExtract, which showed no message besides the new microcode revision. For `R004` the Setup program is identical to the one from [`make_bios.py`](../../bios/), which was written separately. These checks can't prove that a board starts.
+I also opened all eight results with other programs: Python's LZMA, TianoCore's unpacker, and UEFIExtract, which showed no message besides the new microcode revision. For `R004` the Setup program is identical to the one from [`make_bios.py`](../../bios/), which was written separately. These checks can't prove that a board starts.
 
 ## Files
 

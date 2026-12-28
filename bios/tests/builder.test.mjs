@@ -41,6 +41,12 @@ for (const path of images) test(basename(path), { concurrency: false }, async t 
     equal(repack(stream, decompress(stream)), stream);
   });
 
+  await t.test('names the BIOS and its menus', () => {
+    assert.ok(info.version && info.version.name !== '08.00.10');
+    assert.ok(info.menus.value.prompts.size > 1000);
+    assert.ok(info.menus.value.prompts.has('Package C State Limit'));
+  });
+
   await t.test('refuses to build without the safety inputs', async () => {
     await assert.rejects(build(b, { menus: true, guard: off }), /second read/);
     await assert.rejects(build(b, { menus: true, second: b }), /Boot Guard/);

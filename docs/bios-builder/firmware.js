@@ -425,32 +425,39 @@ function formPackages(b) {
   return list;
 }
 
-function readStrings(b) {
-  const strings = new Map();
+/** The English texts that belong to a form package. They follow it directly; some boards also have a small unrelated table. */
+function readStrings(b, pack) {
+  let best = new Map();
   for (const at of occurrences(b, ascii('en-US\0'))) {
     const start = at - 46;
     if (start < 0 || b[start + 3] !== 4 || u32(b, start + 4) !== 52 || u32(b, start + 8) !== 52) continue;
-    const end = start + u24(b, start);
-    let pos = start + 52, id = 1;
-    const wide = () => { let t = ''; for (; pos + 1 < end && u16(b, pos); pos += 2) t += String.fromCharCode(u16(b, pos)); pos += 2; return t; };
-    const narrow = () => { let t = ''; for (; pos < end && b[pos]; pos++) t += String.fromCharCode(b[pos]); pos++; return t; };
-    while (pos < end && b[pos]) {
-      const type = b[pos++];
-      if (type >= 0x10 && type <= 0x17) {
-        const read = type < 0x14 ? narrow : wide;
-        if (type & 1) pos++;
-        let count = 1;
-        if (type & 2) { count = u16(b, pos); pos += 2; }
-        while (count--) strings.set(id++, read());
-      } else if (type === 0x20) { strings.set(id++, strings.get(u16(b, pos)) ?? ''); pos += 2; }
-      else if (type === 0x21) { id += u16(b, pos); pos += 2; }
-      else if (type === 0x22) id += b[pos++];
-      else if (type === 0x30) pos += b[pos + 1] - 1;
-      else if (type === 0x31 || type === 0x40) pos += u16(b, pos + 1) - 1;
-      else if (type === 0x32) pos += u32(b, pos + 1) - 1;
-      else return strings;
-    }
-    return strings;
+    const strings = readTexts(b, start);
+    if (start === pack.start + pack.length) return strings;
+    if (strings.size > best.size) best = strings;
+  }
+  return best;
+}
+
+function readTexts(b, start) {
+  const strings = new Map(), end = start + u24(b, start);
+  let pos = start + 52, id = 1;
+  const wide = () => { let t = ''; for (; pos + 1 < end && u16(b, pos); pos += 2) t += String.fromCharCode(u16(b, pos)); pos += 2; return t; };
+  const narrow = () => { let t = ''; for (; pos < end && b[pos]; pos++) t += String.fromCharCode(b[pos]); pos++; return t; };
+  while (pos < end && b[pos]) {
+    const type = b[pos++];
+    if (type >= 0x10 && type <= 0x17) {
+      const read = type < 0x14 ? narrow : wide;
+      if (type & 1) pos++;
+      let count = 1;
+      if (type & 2) { count = u16(b, pos); pos += 2; }
+      while (count--) strings.set(id++, read());
+    } else if (type === 0x20) { strings.set(id++, strings.get(u16(b, pos)) ?? ''); pos += 2; }
+    else if (type === 0x21) { id += u16(b, pos); pos += 2; }
+    else if (type === 0x22) id += b[pos++];
+    else if (type === 0x30) pos += b[pos + 1] - 1;
+    else if (type === 0x31 || type === 0x40) pos += u16(b, pos + 1) - 1;
+    else if (type === 0x32) pos += u32(b, pos + 1) - 1;
+    else return strings;
   }
   return strings;
 }
@@ -531,11 +538,11 @@ function findRules(b, pack, strings) {
 }
 
 function readMenus(b) {
-  const strings = readStrings(b), packs = formPackages(b);
+  const packs = formPackages(b), texts = new Map(packs.map(p => [p, readStrings(b, p)]));
   if (!packs.length) fail('no Setup menus found in the Setup program');
-  const rules = packs.flatMap(p => findRules(b, p, strings));
+  const rules = packs.flatMap(p => findRules(b, p, texts.get(p)));
   const vendorFlag = packs.some(p => [...readPackage(b, p).stores.values()].includes(VENDOR_FLAG));
-  const prompts = new Set(packs.flatMap(p => [...readPackage(b, p).questions.values()].map(q => (strings.get(q.prompt) ?? '').trim())));
+  const prompts = new Set(packs.flatMap(p => [...readPackage(b, p).questions.values()].map(q => (texts.get(p).get(q.prompt) ?? '').trim())));
   return { packs, rules, vendorFlag, prompts };
 }
 
@@ -583,6 +590,19 @@ async function sha256(...parts) {
 const FLASHED = { name: 'GF1744NP12V11R004', size: 0x1000000, spans: [[0xa70000, 0xd91000], [0xdcb000, 0xe91000], [0xecb000, 0x1000000]],
   hash: 'a6f1f8da88905284a2c4b809c6f3d906d20fc326d177135072c0b54e6b301f2a' };
 
+/** AMI's build record in the boot code: name, ID, four short numbers, date. On some boards the name is only a project code. */
+function buildRecord(b) {
+  for (const at of occurrences(b, ascii('\xff\xffALASKA'))) {
+    const end = at - 7 - 12 - 16 - 1, two = n => String(n).padStart(2, '0');
+    let start = end;
+    while (start > 0 && end - start < 40 && /[\w.-]/.test(String.fromCharCode(b[start - 1]))) start--;
+    if (end - start < 3 || b[end]) continue;
+    const [month, day, ...time] = b.subarray(at - 5, at);
+    return { name: String.fromCharCode(...b.subarray(start, end)), date: `${two(month)}/${two(day)}/${u16(b, at - 7)} ${time.map(two).join(':')}` };
+  }
+  return null;
+}
+
 function readSetup(b, volumes) {
   let version = null, setup = null, home = null;
   const problems = [];
@@ -591,9 +611,9 @@ function readSetup(b, volumes) {
     try {
       walkVolume(b.subarray(v.offset, v.offset + v.length), hex(v.offset), (path, type, body) => {
         if (type === 'unpacked' && !version) {
-          for (const at of occurrences(body, ascii('BIOS Date: '))) {
+          for (const at of occurrences(body, ascii('BIOS Date: '))) {      // 08.00.10 is AMI's placeholder
             const m = /^BIOS Date: (\S+ \S+) Ver: ([\w.-]+)/.exec(String.fromCharCode(...body.subarray(at, at + 120)));
-            if (m) { version = { date: m[1], name: m[2] }; break; }
+            if (m && m[2] !== '08.00.10') { version = { date: m[1], name: m[2] }; break; }
           }
         }
         if (type === 0x10 && path.includes(SETUP)) {
@@ -606,7 +626,7 @@ function readSetup(b, volumes) {
       problems.push(`${hex(v.offset)}: ${e.message}`);
     }
   }
-  return { version, setup, home, problems };
+  return { version: version ?? buildRecord(b), setup, home, problems };
 }
 
 const attempt = task => { try { return { value: task() }; } catch (e) { return { error: e.message }; } };
