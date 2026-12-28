@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#111316">
+  <title>BIOS Builder · AMI mini PCs</title>
+  <link rel="icon" href="assets/chip.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="assets/chip.svg" alt="" width="40" height="40">
+    <div>
+      <h1>BIOS Builder</h1>
+      <p>Puts newer Intel microcode into your own BIOS and shows its hidden menus. For mini PCs with an AMI Aptio V BIOS.</p>
+    </div>
+  </header>
+  <p class="note">Your files stay on this computer. The page has no way to send them anywhere.</p>
+
+  <section id="s1">
+    <h2><i>1</i>Your BIOS dump</h2>
+    <p>Read the chip twice with a <a href="../ch341a/">CH341A programmer</a> and pick both files. Two equal reads show that the clip had good contact. A vendor's update file is fine for a look, but not for building.</p>
+    <div class="drops">
+      <label class="drop"><input type="file" id="read1"><b>First read</b><span>Choose or drop a file</span></label>
+      <label class="drop"><input type="file" id="read2"><b>Second read</b><span>Choose or drop a file</span></label>
+    </div>
+    <p class="status" id="readStatus" role="status"></p>
+    <div id="found" hidden></div>
+  </section>
+
+  <section id="s2" hidden>
+    <h2><i>2</i>What to change</h2>
+    <div class="choice">
+      <label class="check"><input type="checkbox" id="wantMicrocode"><b>Update the microcode</b></label>
+      <div class="more">
+        <label for="cpu">Your CPU</label>
+        <select id="cpu"></select>
+        <details><summary>Which one is mine?</summary>
+          <p>Run this in Linux on the mini PC and choose the same number:</p>
+          <pre><code>printf '%02x-%02x-%02x\n' $(awk -F: '/^cpu family|^model\t|^stepping/{print $2}' /proc/cpuinfo | head -3)</code></pre>
+        </details>
+        <p id="getFile"></p>
+        <label class="drop small"><input type="file" id="microcode"><b>Intel's microcode file</b><span>Choose or drop a file</span></label>
+        <p class="status" id="microcodeStatus" role="status"></p>
+      </div>
+    </div>
+    <div class="choice">
+      <label class="check"><input type="checkbox" id="wantMenus"><b>Show the hidden menus</b></label>
+      <div class="more">
+        <p id="menuText"></p>
+        <details id="menuDetails"><summary>What will appear</summary><ul id="menuList"></ul></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="s3" hidden>
+    <h2><i>3</i>Before you build</h2>
+    <p><b>Is Intel Boot Guard active?</b> If it is, a changed BIOS will probably not start. Run this in Linux on the mini PC and paste the answer:</p>
+    <pre><code>modprobe msr; rdmsr -p 0 0x13a      # as root, needs the package msr-tools</code></pre>
+    <input type="text" id="guard" placeholder="for example 1000000000" autocomplete="off" spellcheck="false" aria-label="Value of register 0x13a">
+    <p class="status" id="guardStatus" role="status"></p>
+    <label class="check"><input type="checkbox" id="haveBackup">I read this chip <b>with the programmer</b>, and a copy of that read is stored on another computer.</label>
+    <label class="check" id="untestedRow"><input type="checkbox" id="untested">I understand that a changed BIOS for this board has <b>never been flashed</b> as far as this page knows. The mini PC may not start, and the clip is then the only way back.</label>
+    <button id="build" disabled>Build my BIOS</button>
+    <p class="status" id="buildStatus" role="status"></p>
+  </section>
+
+  <section id="s4" hidden>
+    <h2><i>4</i>Your new BIOS</h2>
+    <ul id="checks" class="passed"></ul>
+    <div class="downloads" id="downloads"></div>
+    <h3>Write it</h3>
+    <p>Check the marking on the chip first. The CH341A is for <b>3.3 V</b> chips. Chips for 1.8 V, often with FW, DW or JW at the end of the name, need an adapter. Unplug the mini PC, connect the clip and run:</p>
+    <pre><code>flashrom -p ch341a_spi -w bios.bin</code></pre>
+    <p>It must end with <code>VERIFIED</code>. If the mini PC does not start afterwards, write your first read back the same way.</p>
+    <details id="internal"><summary>Without the programmer, from Linux on the mini PC</summary>
+      <p>Only if the programmer is within reach. Many boards block this. It writes only the changed areas and keeps your settings:</p>
+      <pre><code id="internalCommand"></code></pre>
+      <p>If it does not end with <code>VERIFIED</code>, don't reboot and don't cut the power. Write again, or write your first read back.</p>
+    </details>
+    <h3>Check it</h3>
+    <pre><code>grep -m1 microcode /proc/cpuinfo
+dmesg | grep -i microcode</code></pre>
+    <p id="afterText"></p>
+    <p><b>In the new menus, leave these alone:</b> anything with "Anti-Rollback SVN" (can't be undone, not even by flashing), "OverClocking Feature", voltages, and current limits. On the one board tested, "Discard Changes and Exit" <b>saved</b> the changes. Use "Discard Changes and Reset". The settings that save power are listed <a href="https://github.com/vttc08/BKHD-1744NP-12/blob/main/bios/settings.md">here</a>.</p>
+  </section>
+
+  <footer>
+    <p>One board has run a BIOS changed this way: BKHD 1744NP-12 with <code>GF1744NP12V11R004</code>. If you flash another one, please <a href="https://github.com/vttc08/BKHD-1744NP-12/issues">tell how it went</a>. No warranty.</p>
+    <p><a href="https://github.com/vttc08/BKHD-1744NP-12">Repo</a> · <a href="https://github.com/vttc08/BKHD-1744NP-12/blob/main/bios/manual.md">The same by hand, with other tools</a> · <a href="../">All guides</a></p>
+  </footer>
+  <noscript>This page needs JavaScript.</noscript>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

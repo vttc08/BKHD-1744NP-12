@@ -1,5 +1,17 @@
 # Build and flash the modified BIOS
 
+There are three ways:
+
+| | For | |
+|---|---|---|
+| **[BIOS Builder](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/)** | Any mini PC with an AMI Aptio V BIOS that it recognises | A web page, nothing to install. [How it works and what it was tested with](../docs/bios-builder/) |
+| **`make_bios.py`** | Only `GF1744NP12V11R004` | Linux or WSL, with more checks. This page |
+| **[By hand](manual.md)** | If the builder refuses your BIOS | MC Extractor, a hex editor and UEFITool |
+
+The steps for flashing and checking below are the same for all three. The addresses are for `GF1744NP12V11R004`.
+
+## About `make_bios.py`
+
 `make_bios.py` takes a dump of **your own** chip and makes two changes:
 
 1. Intel microcode **0x43B** replaces 0x426 in both boot slots, so the CPU has it from power-on. This stopped the freezes.
@@ -9,7 +21,7 @@ It changes no setting by itself, with one exception: the serial console on COM0 
 
 ## Before you start
 
-- **Only BIOS `GF1744NP12V11R004`.** Check with `dmidecode -s bios-version`. The builder refuses anything else. Don't work around that.
+- **Only BIOS `GF1744NP12V11R004`.** Check with `dmidecode -s bios-version`. `make_bios.py` refuses anything else. Don't work around that. For another BIOS use the [web page](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/).
 - **Have a CH341A programmer and a SOIC8 clip, and read the chip with it once before you flash.** If the board does not start after a write, the clip is the only way back. See the [programmer guide](https://vttc08.github.io/BKHD-1744NP-12/ch341a/) and the [teardown](https://vttc08.github.io/BKHD-1744NP-12/teardown/).
 - **Never flash someone else's dump**, mine included.
 - **This exact combination has not been flashed.** I flashed the microcode and the menus on two separate nights, on top of a boot logo change. Both nights passed a warm and a cold start. The combined build from a factory dump passes every offline check and contains the same microcode slots and the same Setup module as the image on my box. If you want smaller steps, build with `--microcode-only` first.
