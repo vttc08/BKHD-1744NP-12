@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111316">
+  <title>BIOS Simulator · BKHD 1744NP-12</title>
+  <link rel="icon" href="assets/chip.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="unlock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8-1M12 14.5v2"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+    <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10m-5.7-7a9 9 0 1 0 11.4 0"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 4.5V10H9M4 10a8.2 8.2 0 1 1 1 6.4"/></symbol>
+    <symbol id="changes" viewBox="0 0 24 24"><path d="M5 6h15M5 12h15M5 18h15"/><path stroke-width="3.8" d="M10 5v2m6 4v2M9 17v2"/></symbol>
+    <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.2M8.5 9h.2M12 9h.2M15.5 9h.2M19 9h.2M5 12h.2M8.5 12h.2M12 12h.2M15.5 12h.2M19 12h.2M8 15.3h8"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+  </svg>
+  <main>
+    <header>
+      <div class="brand"><img src="assets/chip.svg" alt="" width="34" height="34"><h1>BIOS Simulator</h1><span>BKHD 1744NP-12</span></div>
+      <div class="controls">
+        <div class="select">
+          <button id="build" aria-haspopup="true" aria-expanded="false" aria-label="Select firmware"><span>BIOS</span><b>R004</b><svg><use href="#down"/></svg></button>
+          <div class="picker" id="builds" hidden></div>
+        </div>
+        <div class="select">
+          <button id="mode" aria-haspopup="true" aria-expanded="false" aria-label="Menu visibility"><svg><use href="#unlock"/></svg><b>Unlocked</b><svg><use href="#down"/></svg></button>
+          <div class="picker" id="modes" hidden></div>
+        </div>
+        <div class="tools">
+          <button id="find" aria-label="Search settings" title="Search settings (/)"><svg><use href="#search"/></svg></button>
+          <button id="fullscreen" aria-label="Full screen" title="Full screen"><svg><use href="#expand"/></svg></button>
+        </div>
+      </div>
+    </header>
+    <div class="monitor">
+      <div class="recess">
+        <section id="screen" aria-label="Aptio setup" tabindex="-1">
+          <div id="titlebar">Aptio Setup - AMI</div>
+          <nav id="tabs" aria-label="Setup screens"></nav>
+          <div id="panels">
+            <div id="left">
+              <div id="crumbs" hidden></div>
+              <div id="viewport">
+                <div id="scroll"><div id="rows" role="group" aria-label="Menu options"></div></div>
+                <div id="rail" hidden>
+                  <button id="up" aria-label="Scroll up" tabindex="-1">▲</button>
+                  <div id="track"><div id="thumb"></div></div>
+                  <button id="downPage" aria-label="Scroll down" tabindex="-1">▼</button>
+                </div>
+              </div>
+            </div>
+            <aside>
+              <div class="description">
+                <div class="helpTitle">Item Specific Help</div>
+                <div id="help" aria-live="polite"></div>
+              </div>
+              <div id="keys"></div>
+            </aside>
+          </div>
+          <div id="version"></div>
+          <div id="osd" role="status" hidden></div>
+          <div id="overlay" hidden><div id="dialog" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></div></div>
+          <div id="off" hidden>
+            <strong>BKHD</strong><span>Setup closed</span>
+            <button id="resume">[ Enter Setup ]</button>
+          </div>
+        </section>
+      </div>
+      <div class="chin">
+        <div class="grille"></div>
+        <span class="badge" aria-hidden="true">BKHD</span>
+        <div class="switch"><i></i><button id="powerButton" aria-label="Exit simulation" title="Exit simulation"><svg><use href="#power"/></svg></button></div>
+      </div>
+    </div>
+    <footer>
+      <button id="review"><svg><use href="#changes"/></svg><span>No pending changes</span></button>
+      <div>
+        <button id="shortcuts"><svg><use href="#keyboard"/></svg>Controls</button>
+        <button id="resetButton"><svg><use href="#reset"/></svg>Reset</button>
+        <button id="infoButton" title="About this simulation" aria-label="About this simulation"><svg><use href="#about"/></svg></button>
+      </div>
+    </footer>
+    <noscript>Enable JavaScript to explore the BIOS simulator.</noscript>
+  </main>
+  <script>window.firmware = {};</script>
+  <script src="data/r004.js"></script>
+  <script src="data/s006b.js"></script>
+  <script src="model.js"></script>
+  <script src="display.js"></script>
+</body>
+</html>

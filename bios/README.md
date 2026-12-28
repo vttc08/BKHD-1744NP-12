@@ -3,14 +3,14 @@
 `make_bios.py` takes a dump of **your own** chip and makes two changes:
 
 1. Intel microcode **0x43B** replaces 0x426 in both boot slots, so the CPU has it from power-on. This stopped the freezes.
-2. 73 hidden-menu conditions are switched off, so Setup shows the vendor's own menus, including the [power settings](settings.md).
+2. 73 hidden-menu conditions are switched off, so Setup shows the vendor's own menus, including the [power settings](settings.md). You can look at them first in the [BIOS simulator](https://vttc08.github.io/BKHD-1744NP-12/bios-simulator/).
 
 It changes no setting by itself, with one exception: the serial console on COM0 becomes the factory default. Add `--no-console-default` if you don't want that.
 
 ## Before you start
 
 - **Only BIOS `GF1744NP12V11R004`.** Check with `dmidecode -s bios-version`. The builder refuses anything else. Don't work around that.
-- **Have a CH341A programmer and a SOIC8 clip, and read the chip with it once before you flash.** If the board does not start after a write, the clip is the only way back. See the [programmer guide](../docs/ch341a/) and the [teardown](../docs/teardown/).
+- **Have a CH341A programmer and a SOIC8 clip, and read the chip with it once before you flash.** If the board does not start after a write, the clip is the only way back. See the [programmer guide](https://vttc08.github.io/BKHD-1744NP-12/ch341a/) and the [teardown](https://vttc08.github.io/BKHD-1744NP-12/teardown/).
 - **Never flash someone else's dump**, mine included.
 - **This exact combination has not been flashed.** I flashed the microcode and the menus on two separate nights, on top of a boot logo change. Both nights passed a warm and a cold start. The combined build from a factory dump passes every offline check and contains the same microcode slots and the same Setup module as the image on my box. If you want smaller steps, build with `--microcode-only` first.
 - A BIOS update from the vendor, or writing back an old backup, brings back microcode 0x426 and the freezes.
