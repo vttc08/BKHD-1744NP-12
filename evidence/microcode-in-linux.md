@@ -1,6 +1,6 @@
 # Microcode 0x43B loaded by Linux
 
-**It did not help: 7 freezes in 29 hours of normal use.**
+It did not help, I got **7 freezes in 29 hours** of normal use.
 
 On October 27 I installed Debian's `intel-microcode` 3.20260227.1. After the reboot all 8 CPUs reported 0x43B. The BIOS still had 0x426, so Linux loaded the update during boot. The box ran PVE 9 with its normal guests, `intel_idle.max_cstate=3` and the performance governor. I kept changing kernels in that period.
 
@@ -19,7 +19,7 @@ On October 27 I installed Debian's `intel-microcode` 3.20260227.1. After the reb
 | Oct 29 03:15 | 0.9 | 6.1.15-1 | **freeze** |
 | Oct 29 04:10 | 0.1 | 6.1.15-1 | unknown |
 
-That is one freeze per 4 hours. It is no better than the rest of October by any margin I would trust:
+That's one freeze per 4 hours, close enough to the rest of October that I wouldn't call it better:
 
 | Setup, normal use | Hours | Freezes | One per |
 |---|---:|---:|---:|
@@ -31,4 +31,4 @@ The same revision in the BIOS gave [0 freezes in 28 hours of stress testing](mic
 
 **How to tell the two apart.** `/proc/cpuinfo` shows 0x43b in both cases. If `dmesg | grep microcode` reports an early update from an older revision, Linux loaded it and the BIOS still has the old one.
 
-Another owner reports the same with a Pentium Gold 8505 on a BKHD 1744NP: freezes at low load with microcode 0x43B. See [intel/crashlog issue 113](https://github.com/intel/crashlog/issues/113). Their BIOS is dated before 0x43B was built, so there too it must have come from the operating system. That last step is my reasoning, not something they wrote.
+Another owner reports the same with a Pentium Gold 8505 on a BKHD 1744NP: freezes at low load with microcode 0x43B. See [intel/crashlog issue 113](https://github.com/intel/crashlog/issues/113). They didn't say how it was loaded, but their BIOS is dated before 0x43B was built, so I assume it also came from the operating system.

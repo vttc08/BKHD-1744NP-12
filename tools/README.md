@@ -1,8 +1,8 @@
 # c6storm
 
-**This is made to freeze your machine.** Shut down your guests, unmount what you can, and make sure you can cut the power. An affected box needs a hard power cycle afterwards.
+**This is made to freeze your machine.** Shut down your guests, unmount what you can, and make sure you can cut the power. If your box is affected, you'll have to power cycle it afterwards.
 
-All CPUs go to sleep and wake together about 400 times a second. Right after each wake, every CPU runs heavy calculations with a known result. A stuck P-core freezes the box. A wrong result is printed as `MISCOMPARE`, a crash of the test program as `WORKER-EXIT`.
+It puts all CPUs to sleep and wakes them together about 400 times a second. Right after each wake, every CPU does heavy calculations where the result is already known. If a P-core gets stuck, the box freezes. A wrong result prints `MISCOMPARE`, and a crash of the test program prints `WORKER-EXIT`.
 
 ```bash
 gcc -O2 -static -o c6storm c6storm.c -lm      # needs a CPU with AVX2 and FMA
@@ -17,11 +17,11 @@ done
 ./c6storm -m s -S 100,20 -A 100 -b 0 -j 256 -M 64 -L 64
 ```
 
-This is the "storm" in [the results](../evidence/storm-runs.md). Check the `STAT` line every 5 seconds:
+This is the "storm" in [my results](../evidence/storm-runs.md). It prints a `STAT` line every 5 seconds, check that
 
-- `w400` or so per CPU: the wake rate is right.
-- `pc2` and `pc3` well above 0: the package really sleeps. In my runs they were about 27 % and 36 %. If they stay at 0, the test proves nothing.
+- `w400` or so shows per CPU, that's the wake rate
+- `pc2` and `pc3` are well above 0, so the package really sleeps. I got about 27% and 36%. If they stay at 0, the test is useless.
 
-**How long to run it.** With the original microcode and 8 containers running, my box froze about once per 18 minutes. Single runs froze anywhere from 19 seconds to 21 minutes in. Without guests it took longer, and once it ran 90 minutes with no freeze at all. So one quiet hour says little. Compare with a setup that still freezes on the same day.
+**How long to run it.** With the original microcode and 8 containers running, my box froze about once per 18 minutes. Some runs froze after 19 seconds, others after 21 minutes. Without guests it took longer, and once it ran 90 minutes with no freeze at all. So one hour without a freeze doesn't tell you much, compare it with a setup that still freezes on the same day.
 
-A reboot undoes the settings. Without a reboot, write 0 to every `disable` file and set the governor back.
+A reboot undoes the settings. To undo them without a reboot, write 0 to every `disable` file and set the governor back.

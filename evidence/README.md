@@ -1,6 +1,6 @@
 # Evidence
 
-Short write-ups of the measurements behind the claims. Raw logs are not published, because they are full of addresses and names from my network. Times are UTC.
+These are my measurements. I'm not publishing the raw logs, because they're full of addresses and names from my network. Times are UTC.
 
 | Page | Question |
 |---|---|
@@ -12,6 +12,6 @@ Short write-ups of the measurements behind the claims. Raw logs are not publishe
 | [dmi-breakthrough.md](dmi-breakthrough.md) | What unlocked the deep package states? |
 | [pc10-with-ethernet.md](pc10-with-ethernet.md) | Can it reach PC10 with a network link up? |
 
-**Test machine:** BKHD 1744NP-12, i3-1215U, BIOS GF1744NP12V11R004, 32 GB DDR4, SK hynix BC901 NVMe, 4x Intel I226-V.
+**Test machine:** BKHD 1744NP-12, i3-1215U, BIOS GF1744NP12V11R004, 32GB DDR4, SK hynix BC901 NVMe, 4x Intel I226-V.
 
-**Wall power** comes from a smart plug that reports in steps of 1.06 W. Averages over a few minutes are useful, but differences under about 1 W are not certain. Package power comes from the CPU's own counters and is more precise.
+**Wall power** comes from a smart plug that reports in steps of 1.06W. I average over a few minutes, but don't trust a difference under about 1W. Package power comes from the CPU's own counters and is more precise.
