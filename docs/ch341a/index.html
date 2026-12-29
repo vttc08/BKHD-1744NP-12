@@ -8,6 +8,7 @@
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="../path.css">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
   </script>
@@ -33,6 +34,16 @@
     <symbol id="i-meter" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6h7v4h-7Zm3.5 8.5v.4M9 18h6"/></symbol>
     <symbol id="i-screw"viewBox="0 0 24 24"><path d="m4 7 8 8m-6-6 4-4 4-2 7 7-2 4-4 4-6-6m-4 2-3 8 8-3m-6-2 3 3m0-6 3 3"/></symbol>
   </svg>
+  <nav class="path" aria-label="All guides">
+    <a class="home" href="../"><span>BKHD<span class="long">-1744NP-12</span></span></a>
+    <a href="../teardown/"><i>1</i><span>Open<span class="long"> the case</span></span></a>
+    <span class="arrow" aria-hidden="true">›</span>
+    <a href="../ch341a/" aria-current="page"><i>2</i><span>Read &amp; flash</span></a>
+    <span class="arrow" aria-hidden="true">›</span>
+    <a href="../bios-builder/"><i>3</i><span>Build<span class="long"> the BIOS</span></span></a>
+    <a class="menus" href="../bios-simulator/"><span>Try<span class="long"> the</span> menus</span></a>
+    <a class="repo" href="https://github.com/vttc08/BKHD-1744NP-12">Repo</a>
+  </nav>
   <header>
     <div class="brand"><img alt="" src="./assets/mark.svg" width="34" height="34">BKHD</div>
     <div class="guide">Service Guide</div>
@@ -49,6 +60,7 @@
         <div id="spec"></div>
         <p id="bodyCopy"></p>
         <div id="meter"></div><div id="actions"></div>
+        <div id="onward"></div>
       </div>
       <div class="navControls">
         <button id="prev" title="Previous step (←)" aria-label="Previous step"><svg><use href="#i-back"/></svg></button>

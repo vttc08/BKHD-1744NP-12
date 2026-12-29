@@ -1,0 +1,21 @@
+/* The bar on top of every page. Each page brings its own font and accent colour. */
+.path{display:flex;align-items:center;gap:4px;height:38px;padding:0 clamp(10px,2vw,26px);overflow-x:auto;scrollbar-width:none;
+  border:0;border-bottom:1px solid #ffffff1c;background:#0b0d0f;font:600 13px/1 Manrope,"Segoe UI",sans-serif;letter-spacing:0;white-space:nowrap}
+.path a{display:flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:7px;color:#b4bac1;text-decoration:none}
+.path a[href]:hover{color:#fff;background:#ffffff12}
+.path a:focus-visible{outline:2px solid var(--lime,var(--mint));outline-offset:-2px}
+.path i{font-style:normal;font-size:11px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#ffffff1c}
+.path a[aria-current]{color:var(--lime,var(--mint))}
+.path a[aria-current] i{background:var(--lime,var(--mint));color:#10180f;font-weight:800}
+.path .home{color:#f0f2f4;font-weight:800;margin-right:10px}
+.path .arrow{color:#6d747c}
+.path .menus{margin-left:14px}
+.path .repo{margin-left:auto}
+@media(max-width:760px){
+  .path{gap:0;padding:0 6px;font-size:12px}
+  .path a{padding:0 4px;gap:4px}
+  .path .home{margin-right:0}
+  .path .long,.path .arrow,.path .repo{display:none}
+  .path .menus{margin-left:auto}
+}
+@media(max-width:350px){.path i{display:none}}

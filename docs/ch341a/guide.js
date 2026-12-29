@@ -28,6 +28,8 @@ const steps=[
     [['Flashing steps','flash'],['If it fails','trouble']]]
 ];
 const last=steps.length-1;
+// Where to go next, by step index. This step is used twice: to read the chip, and later to write it.
+const onward={7:[['After reading: build your BIOS','../bios-builder/'],['After writing: close the G31F','../teardown/#8'],['Try the menus','../bios-simulator/']]};
 const pins=[['1','/CS'],['2','DO (IO1)'],['3','/WP (IO2)'],['4','GND'],['5','DI (IO0)'],['6','CLK'],['7','/HOLD (IO3)'],['8','VCC']];
 function pinout(){
   let marks='';
@@ -73,7 +75,7 @@ const notes={
     'Detect the chip with <code>flashrom -p ch341a_spi</code>. It should report a Winbond W25Q128.V of 16384 kB.',
     'Read it twice: <code>flashrom -p ch341a_spi -c W25Q128.V -r read1.bin</code>, then the same command with <code>read2.bin</code>.',
     'Compare the copies with <code>sha256sum read1.bin read2.bin</code>. The two sums must be identical and each file must be 16,777,216 bytes. If not, reseat the clip and start again.',
-    'Copy the backup somewhere safe before you go on.',
+    'Copy the backup somewhere safe before you go on. If you don\'t have a new image yet, make it from these two files with the <a href="../bios-builder/">BIOS Builder</a>, then come back here.',
     'Write the new image: <code>flashrom -p ch341a_spi -c W25Q128.V -w new.bin</code>. flashrom checks the chip afterwards and ends with VERIFIED.',
     'Unplug USB first. Then remove the clip, reassemble the PC and start it.'
   ]},
@@ -124,6 +126,8 @@ function visit(n,instant=false){
     b.onclick=()=>openNotes(key);
     $('#actions').append(b);
   }
+  $('#onward').innerHTML=(onward[index]||[]).map(([name,href])=>`<a href="${href}">${name}${icon('next')}</a>`).join('');
+  history.replaceState(null,'',index?'#'+(index+1):location.pathname+location.search);
   $('#prev').disabled=index===0;
   $('#next').innerHTML=index===last?'Start over '+icon('reset'):'Next step '+icon('next');
   $('.still').src=file(index);
@@ -185,7 +189,10 @@ document.addEventListener('keydown',e=>{
   if(keys[e.key]){e.preventDefault();$('#'+keys[e.key])?.click()}
   if(e.key===' ' && e.target.tagName!=='BUTTON'){e.preventDefault();play()}
 });
-visit(0);autoState();
+// Other pages link straight to a step, eg. #8.
+const linked=()=>Math.max(0,(parseInt(location.hash.slice(1),10)||1)-1);
+addEventListener('hashchange',()=>{stop();visit(linked())});
+visit(linked());autoState();
 function fallback(){
   stop();viewer=null;
   document.body.classList.remove('ready');

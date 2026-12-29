@@ -33,7 +33,7 @@ This puts newer Intel microcode into your BIOS and shows its hidden menus. You a
 
 ## 1. Read your chip twice
 
-Unplug the mini PC, connect the clip and run on another computer:
+Unplug the mini PC, [connect the clip](https://vttc08.github.io/BKHD-1744NP-12/ch341a/#2) and run on another computer:
 
 ```bash
 flashrom -p ch341a_spi -r read1.bin
@@ -112,13 +112,13 @@ Only for `GF1744NP12V11R004`: [make-bios.md](make-bios.md).
 
 ## 3. Flash
 
-With the programmer, power unplugged:
+With the programmer ([last step of the guide](https://vttc08.github.io/BKHD-1744NP-12/ch341a/#8)), power unplugged:
 
 ```bash
 flashrom -p ch341a_spi -w bios.bin
 ```
 
-It must end with `VERIFIED`.
+It must end with `VERIFIED`. Then take the clip off and [close the case](https://vttc08.github.io/BKHD-1744NP-12/teardown/#8).
 
 <details><summary>Without the clip, from Linux on the mini PC</summary>
 

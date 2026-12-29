@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 [hidden],.symbols{display:none!important}
 html{color-scheme:dark;--mint:#78efc8;--blue:#101baf;--silver:#c6c9cf;--ink:#121422;--edge:#191f95}
-body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background-color:#101215;
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr;align-items:center;justify-items:center;background-color:#101215;
  background-image:radial-gradient(ellipse at 50% 28%,#32373d60,transparent 75%),radial-gradient(#80889018 .7px,transparent .95px);
  background-size:auto, 6px 6px;color:#f5f6f8;font:14px Manrope,"Segoe UI",sans-serif}
 button,input{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;min-width:0}
@@ -64,9 +64,15 @@ footer button:hover{color:white}
 #infoButton svg{width:18px;height:18px}
 main>#fullscreen{position:fixed;z-index:8;right:8px;top:8px}
 
+.path{justify-self:stretch}
+#onward{color:var(--mint);text-decoration:none}
+#onward:hover{text-decoration:underline;text-underline-offset:4px}
+#onward:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+body.full .path{display:none}
+
 /* Aptio text display */
 #screen{--pitch:1.19em;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;color:var(--ink);background:var(--silver);border-radius:4px;
- height:clamp(480px,calc(90svh - var(--bezel) - var(--chin) - 95px),800px);font:clamp(16px,min(1.64vw,2.3svh),24px)/1.08 VGA,"Courier New",monospace;outline:0}
+ height:clamp(462px,calc(90svh - var(--bezel) - var(--chin) - 133px),800px);font:clamp(16px,min(1.64vw,2.3svh),24px)/1.08 VGA,"Courier New",monospace;outline:0}
 #screen:after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 3px 13px #05071d55,inset 0 0 4px #0005;
  background:repeating-linear-gradient(transparent 0 2px,#0002150c 2px 3px),radial-gradient(ellipse at 50% 40%,#b7ccff08 40%,#0c154014)}
 #screen button:focus-visible{outline:1px dashed currentColor;outline-offset:-2px}
@@ -166,7 +172,7 @@ main:has(#off:not([hidden])) .switch i{background:#ffc886;box-shadow:0 0 0 2px #
  header{margin-bottom:11px}
  footer{margin-top:9px}
  .monitor{--bezel:13px;--chin:41px}
- #screen{height:max(390px,calc(100svh - 180px));font-size:clamp(16px,min(2.5svh,1.9vw),18px);--pitch:1.15em}
+ #screen{height:max(390px,calc(100svh - 218px));font-size:clamp(16px,min(2.5svh,1.9vw),18px);--pitch:1.15em}
  #keys button{line-height:1.11}
  #titlebar,#version{padding:.21em}
  #rows{padding:.45em}
@@ -186,7 +192,7 @@ main:has(#off:not([hidden])) .switch i{background:#ffc886;box-shadow:0 0 0 2px #
  #modes{left:max(-82px,calc(113px - 40vw))}
  .monitor{--bezel:9px;--chin:40px;border-radius:14px}.recess{padding:4px}
  .badge{font-size:14px}.grille{width:68px;height:12px}.switch{gap:12px}#powerButton{width:25px;height:25px}
- #screen{height:max(410px,calc(100svh - 223px));font-size:clamp(13px,3.51vw,20px);--pitch:1.64em}
+ #screen{height:max(410px,calc(100svh - 287px));font-size:clamp(13px,3.51vw,20px);--pitch:1.64em}
  #panels{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;margin:.34em;border-width:1px}
  aside{border:0;border-top:1px solid var(--edge)}
  .description{flex:auto;min-height:3em;max-height:5em;padding:.42em .62em}
@@ -205,7 +211,8 @@ main:has(#off:not([hidden])) .switch i{background:#ffc886;box-shadow:0 0 0 2px #
  #version{font-size:clamp(12px,3.25vw,16px)}
  #tabs{padding:0 .18em;gap:0;justify-content:space-around}
  #tabs button{font-size:clamp(12px,3.21vw,18px);padding:.47em .2em}
- footer{font-size:12px;margin:10px 3px 0}
+ footer{font-size:12px;margin:10px 3px 0;flex-wrap:wrap}
+ #onward{order:3;width:100%;text-align:center;padding:7px 0 3px}
  footer>div{gap:13px} footer button{gap:5px}
  #infoButton{border:0;padding:0}
  #dialog{padding:.64em .55em}

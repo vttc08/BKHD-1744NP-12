@@ -7,6 +7,8 @@ Live at <https://vttc08.github.io/BKHD-1744NP-12/>
 - `bios-builder/`: puts newer microcode into your own BIOS dump and shows the hidden menus, in the browser, [more](bios-builder/)
 - `bios-simulator/`: the stock and unlocked Setup menus of this board, to click through without flashing
 
+The bar on top of every page links them in the order you need them, its style is in `path.css`. You use `ch341a/` twice, to read the chip and later to write it. Both 3D guides can open at a step, eg. `ch341a/#8`.
+
 These are plain web pages, but browsers block the two guides and the builder if you open them as local files. To use them offline, serve the folder:
 
 ```bash

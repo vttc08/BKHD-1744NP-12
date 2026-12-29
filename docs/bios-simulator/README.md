@@ -2,7 +2,7 @@
 
 Browse the Setup menus of this board without flashing anything: [open the simulator](https://vttc08.github.io/BKHD-1744NP-12/bios-simulator/).
 
-It also works offline, just open `index.html` from disk. To host it yourself, copy the whole folder to any static host. There is nothing to build and it loads nothing from outside.
+It also works offline, just open `index.html` from disk. To host it yourself, copy the `docs` folder to any static host, the bar on top needs `path.css` and the other pages. There is nothing to build and it loads nothing from outside.
 
 ## Try it
 

@@ -8,8 +8,19 @@
   <title>BIOS Builder · AMI mini PCs</title>
   <link rel="icon" href="assets/chip.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../path.css">
 </head>
 <body>
+  <nav class="path" aria-label="All guides">
+    <a class="home" href="../" target="_blank" rel="noopener"><span>BKHD<span class="long">-1744NP-12</span></span></a>
+    <a href="../teardown/" target="_blank" rel="noopener"><i>1</i><span>Open<span class="long"> the case</span></span></a>
+    <span class="arrow" aria-hidden="true">›</span>
+    <a href="../ch341a/" target="_blank" rel="noopener"><i>2</i><span>Read &amp; flash</span></a>
+    <span class="arrow" aria-hidden="true">›</span>
+    <a aria-current="page"><i>3</i><span>Build<span class="long"> the BIOS</span></span></a>
+    <a class="menus" href="../bios-simulator/" target="_blank" rel="noopener"><span>Try<span class="long"> the</span> menus</span></a>
+    <a class="repo" href="https://github.com/vttc08/BKHD-1744NP-12" target="_blank" rel="noopener">Repo</a>
+  </nav>
 <main>
   <header>
     <img src="assets/chip.svg" alt="" width="40" height="40">
@@ -22,7 +33,8 @@
 
   <section id="s1">
     <h2><i>1</i>Your BIOS dump</h2>
-    <p>Read the chip twice with a <a href="../ch341a/">CH341A programmer</a> and pick both files. Two equal reads show that the clip had good contact. A vendor's update file is fine for a look, but not for building.</p>
+    <p>Read the chip twice with a <a href="../ch341a/" target="_blank" rel="noopener">CH341A programmer</a> (<a href="../ch341a/#8" target="_blank" rel="noopener">straight to the reading step</a>) and pick both files. Two equal reads show that the clip had good contact. A vendor's update file is fine for a look, but not for building.</p>
+    <p>If you have the BKHD G31F, the <a href="../teardown/" target="_blank" rel="noopener">teardown</a> shows how to reach the chip.</p>
     <div class="drops">
       <label class="drop"><input type="file" id="read1"><b>First read</b><span>Choose or drop a file</span></label>
       <label class="drop"><input type="file" id="read2"><b>Second read</b><span>Choose or drop a file</span></label>
@@ -73,7 +85,7 @@
     <ul id="checks" class="passed"></ul>
     <div class="downloads" id="downloads"></div>
     <h3>Write it</h3>
-    <p>Check the marking on the chip first. The CH341A is for <b>3.3 V</b> chips. Chips for 1.8 V, often with FW, DW or JW at the end of the name, need an adapter. Unplug the mini PC, connect the clip and run:</p>
+    <p>Check the marking on the chip first. The CH341A is for <b>3.3 V</b> chips. Chips for 1.8 V, often with FW, DW or JW at the end of the name, need an adapter. Unplug the mini PC, <a href="../ch341a/#8" target="_blank" rel="noopener">connect the clip</a> and run:</p>
     <pre><code>flashrom -p ch341a_spi -w bios.bin</code></pre>
     <p>It must end with <code>VERIFIED</code>. If the mini PC does not start afterwards, write your first read back the same way.</p>
     <details id="internal"><summary>Without the programmer, from Linux on the mini PC</summary>
@@ -85,12 +97,13 @@
     <pre><code>grep -m1 microcode /proc/cpuinfo
 dmesg | grep -i microcode</code></pre>
     <p id="afterText"></p>
-    <p><b>In the new menus, leave these alone:</b> anything with "Anti-Rollback SVN" (can't be undone, not even by flashing), "OverClocking Feature", voltages, and current limits. On the one board tested, "Discard Changes and Exit" <b>saved</b> the changes. Use "Discard Changes and Reset". The settings that save power are listed <a href="https://github.com/vttc08/BKHD-1744NP-12/blob/main/bios/settings.md">here</a>.</p>
+    <p><b>In the new menus, leave these alone:</b> anything with "Anti-Rollback SVN" (can't be undone, not even by flashing), "OverClocking Feature", voltages, and current limits. On the one board tested, "Discard Changes and Exit" <b>saved</b> the changes. Use "Discard Changes and Reset". The settings that save power are listed <a href="https://github.com/vttc08/BKHD-1744NP-12/blob/main/bios/settings.md" target="_blank" rel="noopener">here</a>.</p>
+    <p>If you have the BKHD 1744NP-12, you can <a href="../bios-simulator/" target="_blank" rel="noopener">try its new menus in the simulator</a> first.</p>
   </section>
 
   <footer>
-    <p>One board has run a BIOS changed this way: BKHD 1744NP-12 with <code>GF1744NP12V11R004</code>. If you flash another one, please <a href="https://github.com/vttc08/BKHD-1744NP-12/issues">tell how it went</a>. No warranty.</p>
-    <p><a href="https://github.com/vttc08/BKHD-1744NP-12">Repo</a> · <a href="https://github.com/vttc08/BKHD-1744NP-12/tree/main/bios#by-hand">The same by hand, with other tools</a> · <a href="../">All guides</a></p>
+    <p>One board has run a BIOS changed this way: BKHD 1744NP-12 with <code>GF1744NP12V11R004</code>. If you flash another one, please <a href="https://github.com/vttc08/BKHD-1744NP-12/issues" target="_blank" rel="noopener">tell how it went</a>. No warranty.</p>
+    <p><a href="https://github.com/vttc08/BKHD-1744NP-12" target="_blank" rel="noopener">Repo</a> · <a href="https://github.com/vttc08/BKHD-1744NP-12/tree/main/bios#by-hand" target="_blank" rel="noopener">The same by hand, with other tools</a> · <a href="../" target="_blank" rel="noopener">All guides</a></p>
   </footer>
   <noscript>This page needs JavaScript.</noscript>
 </main>

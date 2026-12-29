@@ -7,6 +7,7 @@
   <title>BIOS Simulator · BKHD 1744NP-12</title>
   <link rel="icon" href="assets/chip.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../path.css">
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -24,6 +25,16 @@
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
   </svg>
+  <nav class="path" aria-label="All guides">
+    <a class="home" href="../"><span>BKHD<span class="long">-1744NP-12</span></span></a>
+    <a href="../teardown/"><i>1</i><span>Open<span class="long"> the case</span></span></a>
+    <span class="arrow" aria-hidden="true">›</span>
+    <a href="../ch341a/"><i>2</i><span>Read &amp; flash</span></a>
+    <span class="arrow" aria-hidden="true">›</span>
+    <a href="../bios-builder/"><i>3</i><span>Build<span class="long"> the BIOS</span></span></a>
+    <a class="menus" href="../bios-simulator/" aria-current="page"><span>Try<span class="long"> the</span> menus</span></a>
+    <a class="repo" href="https://github.com/vttc08/BKHD-1744NP-12">Repo</a>
+  </nav>
   <main>
     <header>
       <div class="brand"><img src="assets/chip.svg" alt="" width="34" height="34"><h1>BIOS Simulator</h1><span>BKHD 1744NP-12</span></div>
@@ -84,6 +95,7 @@
     </div>
     <footer>
       <button id="review"><svg><use href="#changes"/></svg><span>No pending changes</span></button>
+      <a id="onward" href="../bios-builder/">Get the hidden menus on your board ›</a>
       <div>
         <button id="shortcuts"><svg><use href="#keyboard"/></svg>Controls</button>
         <button id="resetButton"><svg><use href="#reset"/></svg>Reset</button>

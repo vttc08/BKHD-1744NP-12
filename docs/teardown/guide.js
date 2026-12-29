@@ -19,6 +19,8 @@ const steps=[
   ['CPU & paste','Repaste the CPU','Intel Core i3-1215U','chip',
     'The CPU sits inside the silver frame. Clean the old paste from the CPU and its mating surface. Let both dry and apply fresh paste before refitting the board.',[['Repasting','cpu'],['Reassembly','reassemble']]]
 ];
+// Where to go next, by step index.
+const onward={6:[['Connect the programmer','../ch341a/']]};
 const notes={
   safety:['Before you start',[
     'Shut down the PC, disconnect the power adapter and all cables, and let the chassis cool.',
@@ -140,6 +142,8 @@ function visit(n,instant=false){
     b.onclick=()=>key==='bios'?focusOn(key):openNotes(key);
     $('#actions').append(b);
   }
+  $('#onward').innerHTML=(onward[index]||[]).map(([name,href])=>`<a href="${href}">${name}${icon('next')}</a>`).join('');
+  history.replaceState(null,'',index?'#'+(index+1):location.pathname+location.search);
   $('#prev').disabled=index===0;
   $('#next').innerHTML=index===7?'Start over '+icon('reset'):'Next step '+icon('next');
   $('.still').src=file(index);
@@ -199,7 +203,10 @@ document.addEventListener('keydown',e=>{
   if(keys[e.key]){e.preventDefault();$('#'+keys[e.key]).click()}
   if(e.key===' ' && e.target.tagName!=='BUTTON'){e.preventDefault();play()}
 });
-visit(0);autoState();
+// Other pages link straight to a step, eg. #8.
+const linked=()=>Math.max(0,(parseInt(location.hash.slice(1),10)||1)-1);
+addEventListener('hashchange',()=>{stop();visit(linked())});
+visit(linked());autoState();
 function fallback(){
   stop();viewer=null;
   document.body.classList.remove('ready');

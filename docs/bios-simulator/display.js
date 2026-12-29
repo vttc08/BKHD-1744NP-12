@@ -572,7 +572,7 @@ function handleKey(e){
     else if(k.startsWith('F')&&/^F\d+$/.test(k))e.preventDefault();
     return;
   }
-  if(['Enter',' '].includes(k)&&e.target.matches('button:not(.row)'))return;
+  if(['Enter',' '].includes(k)&&e.target.matches('button:not(.row),a'))return;
   if(keyAction(k)){
     e.preventDefault();
     if(!modal&&!isOff)focusScreen();
