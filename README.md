@@ -38,6 +38,7 @@ If you have another BIOS version, or another mini PC with an AMI BIOS, the [BIOS
 | [tools/](tools/) | `c6storm`, the program that freezes an affected box in minutes |
 | [evidence/](evidence/) | My measurements |
 | [docs/](docs/) | Web pages: 3D guides for the [teardown](https://vttc08.github.io/BKHD-1744NP-12/teardown/) and the [CH341A programmer](https://vttc08.github.io/BKHD-1744NP-12/ch341a/), a [BIOS Builder](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/) and a [BIOS simulator](https://vttc08.github.io/BKHD-1744NP-12/bios-simulator/) |
+| [skills/](skills/) | Skills for AI agents: make a modified BIOS, and read or change the BIOS Setup over a serial cable |
 
 I'm not sharing my BIOS image. A dump has data from the machine it came from (mine has RAM serial numbers, boot entries and Secure Boot keys), and the rest is AMI's and Intel's code, which I'm not allowed to redistribute.
 

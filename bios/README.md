@@ -164,5 +164,6 @@ flashrom -p ch341a_spi -w read1.bin
 
 ## More to read
 
+- [Skills for AI agents](../skills/): if you use Claude Code or Codex, `bios-mod` takes it through this guide
 - [BIOS simulator](https://vttc08.github.io/BKHD-1744NP-12/bios-simulator/): click through the stock and unlocked menus of the BKHD 1744NP-12
 - [Win-Raid forum](https://winraid.level1techs.com/): most BIOS modding is discussed here, they have [a guide for microcode](https://winraid.level1techs.com/t/32169) (marked as possibly outdated)
