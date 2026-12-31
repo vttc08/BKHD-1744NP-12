@@ -104,8 +104,8 @@ class Setup:
         items, live = self.page()["items"], self.live()
         room, now = R - 6, live[self.pos[-1]]
         self.first = max(min(self.first, now), now - room + 1, 0) if len(items) > room else 0
-        if self.first + room < len(items):
-            put(R - 3, split - 1, "▼", "blue")
+        if len(items) > room:           # like the real one, the bar does not say when the end is reached
+            put(R - 4, split - 1, "░", "blue"); put(R - 3, split - 1, "▼", "blue")
         for n, i in enumerate(items[self.first:self.first + room]):
             r, colour = 3 + n, "white" if n + self.first == now else "black" if i.get("locked") else "blue"
             if "menu" in i:
@@ -158,6 +158,7 @@ def start(cols=80, rows=24, drop=0):
                 for n in range(0, len(data), 200):
                     self.request.sendall(data[n:n + 200]); time.sleep(0.004)
             setup.old = {}
+            time.sleep(0.5)             # pyserial throws away what arrives while it connects
             send()
             buffer, heard, count = b"", 0, 0
             self.request.settimeout(0.05)

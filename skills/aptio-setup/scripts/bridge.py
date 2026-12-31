@@ -157,7 +157,7 @@ def serve(port, baud, listen, record=None, ready=lambda: None):
         with writing:
             for t in text:
                 line.write(t.encode("cp437"))
-                time.sleep(0.3 if q["do"] == "key" else 0.07)      # the BIOS polls slowly and has a small buffer
+                time.sleep(0.15 if q["do"] == "key" else 0.07)     # the BIOS polls slowly and has a small buffer
         return {"ok": True}
 
     class Handler(socketserver.StreamRequestHandler):

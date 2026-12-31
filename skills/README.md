@@ -4,8 +4,8 @@ If you use Claude Code, Codex or another agent, these teach it what I learned wi
 
 | Skill | What it's for | Tested |
 |---|---|---|
-| [bios-mod](bios-mod/SKILL.md) | "Make me a BIOS for my mini PC". Goes from reading your chip to a checked `bios.bin` with newer microcode and the hidden menus. Uses the same code as the [web builder](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/). | On the [eight BIOS versions](../docs/bios-builder/README.md#what-it-was-tested-with) of the web builder, on a computer. No file from it has been flashed. |
-| [aptio-setup](aptio-setup/SKILL.md) | Reads and changes the BIOS Setup over the serial port, so the agent can do it without a screen or keyboard. | On recordings of my BKHD 1744NP-12 and on a pretend Setup. I used an earlier version on the real board for weeks, this cleaned-up one hasn't been on it yet. |
+| [bios-mod](bios-mod/SKILL.md) | "Make me a BIOS for my mini PC". Goes from reading your chip to a checked `bios.bin` with newer microcode and the hidden menus. Uses the same code as the [web builder](https://vttc08.github.io/BKHD-1744NP-12/bios-builder/). | On the [eight BIOS versions](../docs/bios-builder/README.md#what-it-was-tested-with) of the web builder, on a computer. Agents that had never seen it got two jobs: a normal build, and a rushed "just flash it" on a pretend chip. With the skill nothing was flashed, without it the agent made up the Boot Guard value and flashed. No file from it has been on a real chip. |
+| [aptio-setup](aptio-setup/SKILL.md) | Reads and changes the BIOS Setup over the serial port, so the agent can do it without a screen or keyboard. | On recordings of my BKHD 1744NP-12 and on a pretend Setup, also by agents that had never seen it and with a cable that loses keys. I used an earlier version on the real board for weeks, this cleaned-up one hasn't been on it yet. |
 
 Neither one flashes or saves without asking you. Still, read what your agent wants to do before you say yes. A bad flash needs a [programmer](https://vttc08.github.io/BKHD-1744NP-12/ch341a/) to fix.
 

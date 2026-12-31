@@ -111,7 +111,7 @@ def parse(grid):
     bar = [chars[r][split - 1] for r in range(2, rows - 1)]
     page = {"title": chars[0].strip(), "tabs": tabs, "tab": next((t["name"] for t in tabs if t["active"]), None), "items": items,
             "selected": chosen[0] if chosen else None, "popup": popup, "help": " ".join(t for t in text if t),
-            "more": "▼" in bar, "footer": chars[-1].strip()}
+            "long": "▼" in bar or "▲" in bar, "footer": chars[-1].strip()}
     page["setup"] = "Aptio Setup" in page["title"]
     problems = []
     if not re.match(r"Version \d+\.\d+\.\d+.*(AMI|American Megatrends)", page["footer"]):
@@ -126,17 +126,20 @@ def parse(grid):
     return page
 
 
+def line(i):
+    marks = {"submenu": "► ", "action": "• "}
+    return (f"{'>>' if i['selected'] else '  '} {i['row']:2} {marks.get(i['kind'], '  ')}{i['label']}"
+            + (f" = {i['value']}" if i["value"] is not None else "")
+            + ("   (read-only)" if i["value"] is not None and not i["selectable"] else ""))
+
+
 def render(page):
     if not page["setup"]:
         return "NOT SETUP: the first line is not 'Aptio Setup'. Use 'aptio.py screen' to see what is there."
     out = ["tabs: " + " | ".join(f"*{t['name']}*" if t["active"] else t["name"] for t in page["tabs"])]
-    marks = {"submenu": "► ", "action": "• "}
-    for i in page["items"]:
-        out.append(f"{'>>' if i['selected'] else '  '} {i['row']:2} {marks.get(i['kind'], '  ')}{i['label']}"
-                   + (f" = {i['value']}" if i["value"] is not None else "")
-                   + ("   (read-only)" if i["value"] is not None and not i["selectable"] else ""))
-    if page["more"]:
-        out.append("   (more below)")
+    out += [line(i) for i in page["items"]]
+    if page["long"]:
+        out.append("   (longer than the screen, 'read --all' shows everything)")
     if page["popup"]:
         out.append(f"POPUP '{page['popup']['title']}': " + " / ".join(
             f">>{e['text']}<<" if e["selected"] else e["text"] for e in page["popup"]["entries"]))

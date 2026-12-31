@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Command line for the BIOS Builder in docs/bios-builder. Needs Node 20 or newer, nothing else.
 //
-//   node biosmod.mjs info DUMP
+//   node biosmod.mjs info DUMP|MICROCODE
 //   node biosmod.mjs compare READ1 READ2
 //   node biosmod.mjs build READ1 READ2 --out NEWFOLDER --guard VALUE [--microcode FILE --cpu 06-xx-xx] [--menus]
 //
@@ -30,7 +30,14 @@ function pair(a, b) {
 }
 
 async function info(path) {
-  const i = await analyse(load(path));
+  const b = load(path);
+  let updates = null;
+  try { updates = readUpdates(b); } catch { /* not a microcode file, so it should be a dump */ }
+  if (updates) {
+    for (const u of updates) console.log(`Update     ${rev(u.revision)} from ${u.date}, ${u.size} bytes, for ${cpus(u.covers).join(' ')}`);
+    return;
+  }
+  const i = await analyse(b);
   console.log(`BIOS       ${i.version ? `${i.version.name}, ${i.version.date}` : 'no version found'}`);
   console.log(`Size       ${i.size / 0x100000} MiB, SHA-256 ${i.sha256}`);
   console.log(`Full read  ${full(i) ? 'yes' : 'NO, you can look at it but not build from it'}`);
@@ -54,8 +61,22 @@ async function info(path) {
 async function compare(a, b) {
   const [x, y] = pair(a, b), i = await analyse(x);
   if (!full(i)) stop('this is not a full read of the chip');
+  const other = (await analyse(y).catch(() => null))?.version;
+  if (other && i.version && other.name !== i.version.name) stop(`these are two different BIOS versions, ${i.version.name} and ${other.name}, not two reads of one chip`);
   compareReads(x, y, i);
-  console.log(x.every((v, n) => v === y[n]) ? 'OK, both reads are identical.' : 'OK, the reads differ only where the running machine writes (settings, management engine, network).');
+  let bytes = 0;
+  const places = [];
+  for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) {
+    bytes++;
+    if (places.length && n - places.at(-1)[1] < 0x1000) places.at(-1)[1] = n; else places.push([n, n]);
+  }
+  if (!bytes) { console.log('OK, both reads are identical.'); return; }
+  const area = n => n >= i.map.ME?.[0] && n < i.map.ME[1] ? 'management engine' : n >= i.map.GbE?.[0] && n < i.map.GbE[1] ? 'network' : 'settings';
+  console.log(`${bytes} bytes differ, all where a running machine writes:`);
+  for (const [from, to] of places.slice(0, 20)) console.log(`  ${hex(from)}-${hex(to)} ${area(from)}`);
+  if (places.length > 20) console.log(`  and ${places.length - 20} more places`);
+  console.log('Read from the running mini PC, or did it run between the reads? Then this is normal.');
+  console.log('Read with the clip while it stayed unplugged? Then the reads must be identical. Reseat the clip and read again.');
 }
 
 async function make(a, b, o) {
@@ -104,5 +125,5 @@ try {
   if (command === 'info' && files.length === 1) await info(files[0]);
   else if (command === 'compare' && files.length === 2) await compare(...files);
   else if (command === 'build' && files.length === 2) await make(...files, parsed.values);
-  else stop('usage: biosmod.mjs info DUMP | compare READ1 READ2 | build READ1 READ2 --out NEWFOLDER --guard VALUE [--microcode FILE --cpu 06-xx-xx] [--menus]');
+  else stop('usage: biosmod.mjs info DUMP|MICROCODE | compare READ1 READ2 | build READ1 READ2 --out NEWFOLDER --guard VALUE [--microcode FILE --cpu 06-xx-xx] [--menus]');
 } catch (e) { stop(e.message); }

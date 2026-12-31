@@ -27,6 +27,9 @@ for (const image of images) test(basename(image), t => {
 
   assert.match(run('compare', at('1.bin'), at('2.bin')).text, /identical/);
   refuses(/same file/, 'compare', at('1.bin'), at('1.bin'));
+  const me = readFileSync(image); me[0x5000] ^= 0xff; writeFileSync(at('me.bin'), me);
+  const other = run('compare', at('1.bin'), at('me.bin'));
+  assert.ok(other.ok, other.text); assert.match(other.text, /1 bytes differ[^]*0x5000-0x5000 management engine[^]*must be identical/);
   const bad = readFileSync(image); bad[bad.length - 0x1000] ^= 0xff; writeFileSync(at('bad.bin'), bad);
   refuses(/differ at/, 'compare', at('1.bin'), at('bad.bin'));
   refuses(/differ at/, 'build', at('1.bin'), at('bad.bin'), '--out', at('out'), ...off, '--menus');
@@ -40,6 +43,7 @@ for (const image of images) test(basename(image), t => {
   const change = ['--menus'];
   if (files.length) {
     const file = files.find(f => run(...made(...off, '--microcode', join(folder, f), '--cpu', cpu)).ok);
+    assert.match(run('info', join(folder, files[0])).text, /Update +0x/);
     assert.ok(file, `no microcode file in ${folder} for ${cpu}`);
     rmSync(at('out'), { recursive: true });
     change.push('--microcode', join(folder, file), '--cpu', cpu);
